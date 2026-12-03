@@ -1,763 +1,188 @@
 import React, { useState } from 'react';
 import {
-  View,
-  Text,
-  StyleSheet,
-  ScrollView,
-  TextInput,
-  TouchableOpacity,
-  SafeAreaView,
-  StatusBar,
+  View, Text, StyleSheet, ScrollView, TouchableOpacity, TextInput,
 } from 'react-native';
-
 import CurrencyCard from '../components/CurrencyCard';
 
-type MedicalExpense = {
-  id: string;
-  title: string;
-  category: string;
-  amount: number;
-};
-
-type HomeScreenProps = {
+type Props = {
   onNavigate: (screen: string) => void;
-  expenses: MedicalExpense[];
+  expenses: any[];
 };
 
 const doctors = [
-  {
-    id: 1,
-    name: 'Dr. Olivia Turner, M.D.',
-    specialty: 'Dermato-Endocrinology',
-    rating: '5.0',
-    reviews: 60,
-    initials: 'OT',
-    color: '#E8C5B5',
-  },
-  {
-    id: 2,
-    name: 'Dr. Alexander Bennett, Ph.D.',
-    specialty: 'Dermato-Genetics',
-    rating: '4.5',
-    reviews: 40,
-    initials: 'AB',
-    color: '#C5D9E8',
-  },
-  {
-    id: 3,
-    name: 'Dr. Sophia Martinez, Ph.D.',
-    specialty: 'Cosmetic Bioengineering',
-    rating: '5.0',
-    reviews: 150,
-    initials: 'SM',
-    color: '#E8C9D8',
-  },
-  {
-    id: 4,
-    name: 'Dr. Michael Davidson, M.D.',
-    specialty: 'Nano-Dermatology',
-    rating: '4.8',
-    reviews: 90,
-    initials: 'MD',
-    color: '#D5D5E8',
-  },
+  { name: 'Dr. Olivia Turner', specialty: 'Dermatologist', rating: '4.9', avatar: '👩🏻‍⚕️' },
+  { name: 'Dr. Alexander Brown', specialty: 'Skin Specialist', rating: '4.8', avatar: '👨🏻‍⚕️' },
+  { name: 'Dr. Sophia Martinez', specialty: 'Cosmetologist', rating: '4.9', avatar: '👩🏼‍⚕️' },
 ];
 
-export default function HomeScreen({
-  onNavigate,
-  expenses,
-}: HomeScreenProps) {
+export default function HomeScreen({ onNavigate, expenses }: Props) {
   const [search, setSearch] = useState('');
-  const [selectedDay, setSelectedDay] = useState(11);
-  const [favorites, setFavorites] = useState<number[]>([]);
-  const [activeTab, setActiveTab] = useState('Home');
-
-  const filteredDoctors = doctors.filter(
-    (doctor) =>
-      doctor.name.toLowerCase().includes(search.toLowerCase()) ||
-      doctor.specialty.toLowerCase().includes(search.toLowerCase())
-  );
-
-  const totalMedicalExpenses = expenses.reduce(
-    (total, expense) => total + expense.amount,
-    0
-  );
-
-  const toggleFavorite = (id: number) => {
-    setFavorites((prev) =>
-      prev.includes(id)
-        ? prev.filter((item) => item !== id)
-        : [...prev, id]
-    );
-  };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" />
-
+    <View style={styles.container}>
       <ScrollView showsVerticalScrollIndicator={false}>
         <View style={styles.header}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>JD</Text>
+          <View>
+            <Text style={styles.greeting}>Hello, Zhaniya 👋</Text>
+            <Text style={styles.subtitle}>How are you feeling today?</Text>
           </View>
-
-          <View style={styles.welcome}>
-            <Text style={styles.welcomeSmall}>Hi, Welcome Back!</Text>
-            <Text style={styles.userName}>John Doe</Text>
-          </View>
-
-          <TouchableOpacity
-            style={styles.headerButton}
-            onPress={() => onNavigate('notifications')}
-          >
-            <Text style={styles.headerIcon}>♧</Text>
+          <TouchableOpacity onPress={() => onNavigate('notifications')} style={styles.iconButton}>
+            <Text style={styles.icon}>🔔</Text>
           </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.headerButton}
-            onPress={() => onNavigate('profile')}
-          >
-            <Text style={styles.headerIcon}>⚙</Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.quickActions}>
-          <TouchableOpacity
-            style={styles.quickButton}
-            onPress={() => onNavigate('appointment')}
-          >
-            <Text style={styles.quickIcon}>♧</Text>
-            <Text style={styles.quickText}>Doctors</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.quickButton}
-            onPress={() => onNavigate('profile')}
-          >
-            <Text style={styles.quickIcon}>♡</Text>
-            <Text style={styles.quickText}>Favorite</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.quickButton}
-            onPress={() => onNavigate('addExpense')}
-          >
-            <Text style={styles.quickIcon}>＋</Text>
-            <Text style={styles.quickText}>Add expense</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity
-            style={styles.quickButton}
-            onPress={() => onNavigate('payment')}
-          >
-            <Text style={styles.quickIcon}>💳</Text>
-            <Text style={styles.quickText}>Payment</Text>
-          </TouchableOpacity>
-        </View>
-
-        <View style={styles.expensesSection}>
-          <View style={styles.expensesHeader}>
-            <Text style={styles.expensesTitle}>Medical Expenses</Text>
-
-            <TouchableOpacity
-              style={styles.addExpenseButton}
-              onPress={() => onNavigate('addExpense')}
-            >
-              <Text style={styles.addExpenseButtonText}>+ Add</Text>
-            </TouchableOpacity>
-          </View>
-
-          <View style={styles.totalCard}>
-            <Text style={styles.totalLabel}>
-              Total medical expenses
-            </Text>
-
-            <Text style={styles.totalAmount}>
-              {totalMedicalExpenses.toLocaleString('ru-RU')} ₸
-            </Text>
-
-            <Text style={styles.totalDescription}>
-              {expenses.length} expense(s) added
-            </Text>
-          </View>
-
-          {expenses.length > 0 ? (
-            <View style={styles.expenseList}>
-              {expenses.map((expense) => (
-                <View key={expense.id} style={styles.expenseItem}>
-                  <View style={styles.expenseIcon}>
-                    <Text style={styles.expenseIconText}>✚</Text>
-                  </View>
-
-                  <View style={styles.expenseDetails}>
-                    <Text style={styles.expenseName}>
-                      {expense.title}
-                    </Text>
-                    <Text style={styles.expenseCategory}>
-                      {expense.category}
-                    </Text>
-                  </View>
-
-                  <Text style={styles.expenseAmount}>
-                    {expense.amount.toLocaleString('ru-RU')} ₸
-                  </Text>
-                </View>
-              ))}
-            </View>
-          ) : (
-            <View style={styles.emptyExpenses}>
-              <Text style={styles.emptyExpensesText}>
-                No expenses yet.
-              </Text>
-              <Text style={styles.emptyExpensesDescription}>
-                Add your first medical expense.
-              </Text>
-            </View>
-          )}
-
-          <View style={styles.currencySection}>
-            <Text style={styles.currencyTitle}>
-              Currency conversion
-            </Text>
-            <CurrencyCard totalKzt={totalMedicalExpenses} />
-          </View>
         </View>
 
         <View style={styles.searchBox}>
-          <Text style={styles.searchIcon}>⌕</Text>
+          <Text>🔍 </Text>
           <TextInput
             placeholder="Search doctors..."
-            placeholderTextColor="#8995B8"
             value={search}
             onChangeText={setSearch}
             style={styles.searchInput}
           />
         </View>
 
-        <View style={styles.calendarSection}>
-          <Text style={styles.sectionTitle}>November 2026</Text>
-
-          <View style={styles.daysRow}>
-            {[
-              { day: 9, name: 'MON' },
-              { day: 10, name: 'TUE' },
-              { day: 11, name: 'WED' },
-              { day: 12, name: 'THU' },
-              { day: 13, name: 'FRI' },
-              { day: 14, name: 'SAT' },
-            ].map((item) => (
-              <TouchableOpacity
-                key={item.day}
-                onPress={() => setSelectedDay(item.day)}
-                style={[
-                  styles.dayCard,
-                  selectedDay === item.day && styles.selectedDay,
-                ]}
-              >
-                <Text
-                  style={[
-                    styles.dayNumber,
-                    selectedDay === item.day && styles.selectedDayText,
-                  ]}
-                >
-                  {item.day}
-                </Text>
-
-                <Text
-                  style={[
-                    styles.dayName,
-                    selectedDay === item.day && styles.selectedDayText,
-                  ]}
-                >
-                  {item.name}
-                </Text>
-              </TouchableOpacity>
-            ))}
+        <View style={styles.banner}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.bannerTitle}>Your health, our priority</Text>
+            <Text style={styles.bannerText}>Find the best specialists for your skin</Text>
+            <TouchableOpacity
+              style={styles.whiteButton}
+              onPress={() => onNavigate('doctors')}
+            >
+              <Text style={styles.blueText}>Book Appointment</Text>
+            </TouchableOpacity>
           </View>
-
-          <View style={styles.appointment}>
-            <Text style={styles.appointmentTitle}>
-              {selectedDay} November - Appointment
-            </Text>
-
-            <View style={styles.appointmentLine}>
-              <Text style={styles.time}>10 AM</Text>
-
-              <View style={styles.appointmentInfo}>
-                <Text style={styles.doctorAppointment}>
-                  Dr. Olivia Turner, M.D.
-                </Text>
-                <Text style={styles.appointmentDescription}>
-                  Treatment and prevention of skin and photodermatitis.
-                </Text>
-              </View>
-            </View>
-          </View>
+          <Text style={{ fontSize: 55 }}>👩🏻‍⚕️</Text>
         </View>
 
-        <View style={styles.doctorsSection}>
-          <Text style={styles.sectionTitle}>Popular Doctors</Text>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Categories</Text>
+          <TouchableOpacity onPress={() => onNavigate('doctors')}>
+            <Text style={styles.seeAll}>See all</Text>
+          </TouchableOpacity>
+        </View>
 
-          {filteredDoctors.map((doctor) => (
-            <View key={doctor.id} style={styles.doctorCard}>
-              <View
-                style={[
-                  styles.doctorAvatar,
-                  { backgroundColor: doctor.color },
-                ]}
-              >
-                <Text style={styles.doctorInitials}>
-                  {doctor.initials}
-                </Text>
-              </View>
+        <View style={styles.categories}>
+          {[
+            ['👩🏻‍⚕️', 'Doctors', 'doctors'],
+            ['❤️', 'Favorites', 'favorites'],
+            ['📅', 'Schedule', 'schedule'],
+            ['💬', 'Messages', 'chat'],
+          ].map(([emoji, title, screen]) => (
+            <TouchableOpacity
+              key={screen}
+              style={styles.category}
+              onPress={() => onNavigate(screen)}
+            >
+              <Text style={styles.categoryIcon}>{emoji}</Text>
+              <Text style={styles.categoryText}>{title}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
 
-              <View style={styles.doctorDetails}>
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Top Doctors</Text>
+          <TouchableOpacity onPress={() => onNavigate('doctors')}>
+            <Text style={styles.seeAll}>See all</Text>
+          </TouchableOpacity>
+        </View>
+
+        {doctors
+          .filter(d => d.name.toLowerCase().includes(search.toLowerCase()))
+          .map((doctor, index) => (
+            <TouchableOpacity
+              key={index}
+              style={styles.doctorCard}
+              onPress={() => onNavigate('doctorInfo')}
+            >
+              <Text style={styles.avatar}>{doctor.avatar}</Text>
+              <View style={{ flex: 1 }}>
                 <Text style={styles.doctorName}>{doctor.name}</Text>
-                <Text style={styles.specialty}>
-                  {doctor.specialty}
-                </Text>
-
-                <View style={styles.ratingRow}>
-                  <Text style={styles.rating}>★ {doctor.rating}</Text>
-                  <Text style={styles.reviews}>
-                    ◉ {doctor.reviews}
-                  </Text>
-                </View>
+                <Text style={styles.doctorSpecialty}>{doctor.specialty}</Text>
+                <Text style={styles.rating}>⭐ {doctor.rating}  •  Available</Text>
               </View>
-
-              <TouchableOpacity
-                onPress={() => toggleFavorite(doctor.id)}
-                style={styles.favoriteButton}
-              >
-                <Text style={styles.favoriteIcon}>
-                  {favorites.includes(doctor.id) ? '♥️' : '♡'}
-                </Text>
-              </TouchableOpacity>
-            </View>
+              <Text style={styles.arrow}>›</Text>
+            </TouchableOpacity>
           ))}
 
-          {filteredDoctors.length === 0 && (
-            <Text style={styles.emptyText}>No doctors found.</Text>
-          )}
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>Currency Exchange</Text>
         </View>
+        <CurrencyCard totalKzt={0} />
+
+        <View style={styles.sectionHeader}>
+          <Text style={styles.sectionTitle}>My Profile</Text>
+          <TouchableOpacity onPress={() => onNavigate('profile')}>
+            <Text style={styles.seeAll}>Open</Text>
+          </TouchableOpacity>
+        </View>
+
+        <TouchableOpacity
+          style={styles.profileCard}
+          onPress={() => onNavigate('profile')}
+        >
+          <Text style={styles.avatar}>👩🏻</Text>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.doctorName}>Zhaniya Tazhieva</Text>
+            <Text style={styles.doctorSpecialty}>View your personal information</Text>
+          </View>
+          <Text style={styles.arrow}>›</Text>
+        </TouchableOpacity>
+
+        <View style={{ height: 25 }} />
       </ScrollView>
 
-      <View style={styles.bottomNav}>
+      <View style={styles.bottomBar}>
         {[
-          { name: 'Home', icon: '⌂' },
-          { name: 'Messages', icon: '☏' },
-          { name: 'Profile', icon: '♙' },
-          { name: 'Calendar', icon: '▦' },
-        ].map((tab) => (
+          ['⌂', 'Home', 'home'],
+          ['♡', 'Doctors', 'doctors'],
+          ['▣', 'Schedule', 'schedule'],
+          ['♙', 'Profile', 'profile'],
+        ].map(([icon, label, screen]) => (
           <TouchableOpacity
-            key={tab.name}
-            style={styles.navItem}
-            onPress={() => {
-              setActiveTab(tab.name);
-
-              if (tab.name === 'Home') {
-                onNavigate('home');
-              }
-
-              if (tab.name === 'Messages') {
-                onNavigate('notifications');
-              }
-
-              if (tab.name === 'Profile') {
-                onNavigate('profile');
-              }
-
-              if (tab.name === 'Calendar') {
-                onNavigate('appointment');
-              }
-            }}
+            key={screen}
+            style={styles.tab}
+            onPress={() => onNavigate(screen)}
           >
-            <Text
-              style={[
-                styles.navIcon,
-                activeTab === tab.name && styles.activeNavIcon,
-              ]}
-            >
-              {tab.icon}
-            </Text>
-
-            <Text
-              style={[
-                styles.navLabel,
-                activeTab === tab.name && styles.activeNavLabel,
-              ]}
-            >
-              {tab.name}
-            </Text>
+            <Text style={styles.tabIcon}>{icon}</Text>
+            <Text style={styles.tabText}>{label}</Text>
           </TouchableOpacity>
         ))}
       </View>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#FFFFFF',
-  },
-  header: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    padding: 18,
-  },
-  avatar: {
-    width: 48,
-    height: 48,
-    borderRadius: 24,
-    backgroundColor: '#DCE5FF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: {
-    color: '#3563F5',
-    fontWeight: 'bold',
-    fontSize: 17,
-  },
-  welcome: {
-    flex: 1,
-    marginLeft: 12,
-  },
-  welcomeSmall: {
-    color: '#7893D8',
-    fontSize: 12,
-  },
-  userName: {
-    color: '#252D45',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  headerButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    backgroundColor: '#E8EDFF',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginLeft: 8,
-  },
-  headerIcon: {
-    color: '#3563F5',
-    fontSize: 20,
-  },
-  quickActions: {
-    flexDirection: 'row',
-    paddingHorizontal: 18,
-    justifyContent: 'space-between',
-    marginBottom: 15,
-  },
-  quickButton: {
-    alignItems: 'center',
-  },
-  quickIcon: {
-    fontSize: 25,
-    color: '#3563F5',
-  },
-  quickText: {
-    color: '#3563F5',
-    fontSize: 11,
-  },
-  expensesSection: {
-    marginHorizontal: 18,
-    marginBottom: 18,
-  },
-  expensesHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 12,
-  },
-  expensesTitle: {
-    fontSize: 19,
-    fontWeight: 'bold',
-    color: '#263A70',
-  },
-  addExpenseButton: {
-    backgroundColor: '#3563F5',
-    paddingHorizontal: 15,
-    paddingVertical: 9,
-    borderRadius: 12,
-  },
-  addExpenseButtonText: {
-    color: '#FFFFFF',
-    fontWeight: 'bold',
-    fontSize: 13,
-  },
-  totalCard: {
-    backgroundColor: '#3563F5',
-    borderRadius: 18,
-    padding: 18,
-    marginBottom: 12,
-  },
-  totalLabel: {
-    color: '#DCE4FF',
-    fontSize: 13,
-  },
-  totalAmount: {
-    color: '#FFFFFF',
-    fontSize: 28,
-    fontWeight: 'bold',
-    marginTop: 8,
-  },
-  totalDescription: {
-    color: '#DCE4FF',
-    fontSize: 12,
-    marginTop: 5,
-  },
-  expenseList: {
-    backgroundColor: '#F5F7FF',
-    borderRadius: 16,
-    paddingHorizontal: 12,
-  },
-  expenseItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    paddingVertical: 13,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E2E8FF',
-  },
-  expenseIcon: {
-    width: 38,
-    height: 38,
-    borderRadius: 12,
-    backgroundColor: '#DCE4FF',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  expenseIconText: {
-    color: '#3563F5',
-    fontSize: 20,
-  },
-  expenseDetails: {
-    flex: 1,
-    marginLeft: 10,
-  },
-  expenseName: {
-    color: '#263A70',
-    fontWeight: 'bold',
-    fontSize: 13,
-  },
-  expenseCategory: {
-    color: '#8995B8',
-    fontSize: 11,
-    marginTop: 4,
-  },
-  expenseAmount: {
-    color: '#3563F5',
-    fontSize: 13,
-    fontWeight: 'bold',
-  },
-  emptyExpenses: {
-    backgroundColor: '#F5F7FF',
-    borderRadius: 16,
-    padding: 20,
-    alignItems: 'center',
-  },
-  emptyExpensesText: {
-    color: '#263A70',
-    fontWeight: 'bold',
-    fontSize: 14,
-  },
-  emptyExpensesDescription: {
-    color: '#8995B8',
-    fontSize: 12,
-    marginTop: 5,
-  },
-  currencySection: {
-    marginTop: 18,
-  },
-  currencyTitle: {
-    color: '#263A70',
-    fontWeight: 'bold',
-    fontSize: 16,
-    marginBottom: 10,
-  },
-  searchBox: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#E8EDFF',
-    borderRadius: 25,
-    marginHorizontal: 18,
-    paddingHorizontal: 15,
-    height: 45,
-  },
-  searchIcon: {
-    fontSize: 25,
-    color: '#3563F5',
-  },
-  searchInput: {
-    flex: 1,
-    marginLeft: 8,
-    color: '#252D45',
-  },
-  calendarSection: {
-    backgroundColor: '#DCE4FF',
-    marginTop: 18,
-    padding: 18,
-  },
-  sectionTitle: {
-    color: '#263A70',
-    fontSize: 18,
-    fontWeight: 'bold',
-    marginBottom: 15,
-  },
-  daysRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-  },
-  dayCard: {
-    backgroundColor: '#FFFFFF',
-    width: '15%',
-    paddingVertical: 12,
-    borderRadius: 15,
-    alignItems: 'center',
-  },
-  selectedDay: {
-    backgroundColor: '#3563F5',
-  },
-  dayNumber: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#263A70',
-  },
-  dayName: {
-    fontSize: 10,
-    marginTop: 4,
-    color: '#263A70',
-  },
-  selectedDayText: {
-    color: '#FFFFFF',
-  },
-  appointment: {
-    backgroundColor: '#FFFFFF',
-    padding: 15,
-    borderRadius: 18,
-    marginTop: 18,
-  },
-  appointmentTitle: {
-    color: '#3563F5',
-    fontSize: 13,
-    textAlign: 'center',
-    marginBottom: 15,
-  },
-  appointmentLine: {
-    flexDirection: 'row',
-    alignItems: 'center',
-  },
-  time: {
-    color: '#7893D8',
-    fontSize: 12,
-    marginRight: 12,
-  },
-  appointmentInfo: {
-    flex: 1,
-    backgroundColor: '#DCE4FF',
-    padding: 12,
-    borderRadius: 12,
-  },
-  doctorAppointment: {
-    color: '#3563F5',
-    fontWeight: 'bold',
-    fontSize: 13,
-  },
-  appointmentDescription: {
-    color: '#526080',
-    fontSize: 11,
-    marginTop: 4,
-  },
-  doctorsSection: {
-    padding: 18,
-  },
-  doctorCard: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: '#DCE4FF',
-    padding: 10,
-    borderRadius: 18,
-    marginBottom: 12,
-  },
-  doctorAvatar: {
-    width: 53,
-    height: 53,
-    borderRadius: 27,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  doctorInitials: {
-    color: '#34456B',
-    fontSize: 16,
-    fontWeight: 'bold',
-  },
-  doctorDetails: {
-    flex: 1,
-    marginLeft: 10,
-  },
-  doctorName: {
-    color: '#3563F5',
-    fontSize: 12,
-    fontWeight: 'bold',
-  },
-  specialty: {
-    color: '#59627A',
-    fontSize: 10,
-    marginTop: 3,
-  },
-  ratingRow: {
-    flexDirection: 'row',
-    marginTop: 5,
-    gap: 12,
-  },
-  rating: {
-    color: '#3563F5',
-    fontSize: 11,
-  },
-  reviews: {
-    color: '#3563F5',
-    fontSize: 11,
-  },
-  favoriteButton: {
-    padding: 8,
-  },
-  favoriteIcon: {
-    color: '#3563F5',
-    fontSize: 24,
-  },
-  emptyText: {
-    color: '#7893D8',
-    textAlign: 'center',
-    padding: 20,
-  },
-  bottomNav: {
-    flexDirection: 'row',
-    justifyContent: 'space-around',
-    backgroundColor: '#3563F5',
-    paddingVertical: 12,
-    paddingBottom: 18,
-    borderTopLeftRadius: 20,
-    borderTopRightRadius: 20,
-  },
-  navItem: {
-    alignItems: 'center',
-  },
-  navIcon: {
-    fontSize: 23,
-    color: '#C9D5FF',
-  },
-  activeNavIcon: {
-    color: '#FFFFFF',
-  },
-  navLabel: {
-    color: '#C9D5FF',
-    fontSize: 10,
-    marginTop: 3,
-  },
-  activeNavLabel: {
-    color: '#FFFFFF',
-    fontWeight: 'bold',
-  },
+  container: { flex: 1, backgroundColor: '#F7F8FC' },
+  header: { padding: 22, paddingTop: 55, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  greeting: { fontSize: 23, fontWeight: 'bold', color: '#202B50' },
+  subtitle: { color: '#929BB2', marginTop: 5 },
+  iconButton: { backgroundColor: '#E9EEFF', padding: 12, borderRadius: 15 },
+  icon: { fontSize: 20 },
+  searchBox: { marginHorizontal: 20, backgroundColor: 'white', borderRadius: 14, paddingHorizontal: 15, flexDirection: 'row', alignItems: 'center', height: 48 },
+  searchInput: { flex: 1, color: '#202B50' },
+  banner: { margin: 20, marginTop: 22, backgroundColor: '#365FF5', borderRadius: 20, padding: 18, flexDirection: 'row', alignItems: 'center' },
+  bannerTitle: { color: 'white', fontSize: 18, fontWeight: 'bold' },
+  bannerText: { color: '#E0E7FF', marginTop: 7, fontSize: 12 },
+  whiteButton: { backgroundColor: 'white', borderRadius: 10, padding: 11, alignSelf: 'flex-start', marginTop: 15 },
+  blueText: { color: '#365FF5', fontWeight: 'bold', fontSize: 12 },
+  sectionHeader: { marginHorizontal: 20, marginTop: 18, marginBottom: 13, flexDirection: 'row', justifyContent: 'space-between' },
+  sectionTitle: { color: '#202B50', fontSize: 18, fontWeight: 'bold' },
+  seeAll: { color: '#365FF5', fontWeight: '600' },
+  categories: { flexDirection: 'row', justifyContent: 'space-around', marginHorizontal: 15 },
+  category: { alignItems: 'center', backgroundColor: 'white', padding: 13, borderRadius: 15, width: '22%' },
+  categoryIcon: { fontSize: 25 },
+  categoryText: { color: '#46516F', fontSize: 11, marginTop: 7 },
+  doctorCard: { marginHorizontal: 20, marginBottom: 11, padding: 13, backgroundColor: 'white', borderRadius: 16, flexDirection: 'row', alignItems: 'center' },
+  avatar: { fontSize: 35, marginRight: 13 },
+  doctorName: { color: '#202B50', fontSize: 14, fontWeight: 'bold' },
+  doctorSpecialty: { color: '#929BB2', fontSize: 12, marginTop: 4 },
+  rating: { color: '#5570C8', fontSize: 11, marginTop: 5 },
+  arrow: { color: '#365FF5', fontSize: 28 },
+  profileCard: { marginHorizontal: 20, backgroundColor: 'white', padding: 14, borderRadius: 16, flexDirection: 'row', alignItems: 'center' },
+  bottomBar: { height: 68, backgroundColor: '#365FF5', flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', borderTopLeftRadius: 18, borderTopRightRadius: 18 },
+  tab: { alignItems: 'center' },
+  tabIcon: { color: 'white', fontSize: 22 },
+  tabText: { color: 'white', fontSize: 10, marginTop: 3 },
 });
