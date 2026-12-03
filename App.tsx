@@ -1,73 +1,111 @@
-<<<<<<< HEAD
-import React, { useState } from 'react';
-import { View, StyleSheet } from 'react-native';
-
-// Экрандарды импорттау
-=======
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
->>>>>>> fc85d385b840503fef3062eda0f7f84d420fc73e
+import SplashScreen from './screens/SplashScreen';
 import WelcomeScreen from './screens/WelcomeScreen';
 import LoginScreen from './screens/LoginScreen';
 import SignUpScreen from './screens/SignUpScreen';
 import ResetPasswordScreen from './screens/ResetPasswordScreen';
-<<<<<<< HEAD
 import HomeScreen from './screens/HomeScreen';
+import ProfileScreen from './screens/ProfileScreen';
+import AppointmentScreen from './screens/AppointmentScreen';
+import AddExpenseScreen from './screens/AddExpenseScreen';
 import Doctors1 from './screens/Doctors1';
-=======
->>>>>>> fc85d385b840503fef3062eda0f7f84d420fc73e
+
+export type MedicalExpense = {
+id: string;
+title: string;
+category: string;
+amount: number;
+};
+
+const EXPENSES_KEY = '@medical_app_expenses';
 
 export default function App() {
-  const [screen, setScreen] = useState('welcome');
+const [screen, setScreen] = useState('splash');
+const [expenses, setExpenses] = useState<MedicalExpense[]>([]);
 
-  return (
-<<<<<<< HEAD
-    <View style={styles.container}>
-      {screen === 'welcome' && <WelcomeScreen onNavigate={setScreen} />}
-      
-      {/* @ts-ignore */}
-      {screen === 'login' && <LoginScreen onNavigate={setScreen} />}
-      
-      {/* @ts-ignore */}
-      {screen === 'signup' && <SignUpScreen onNavigate={setScreen} />}
-      
-      {/* @ts-ignore */}
-      {screen === 'reset' && <ResetPasswordScreen onNavigate={setScreen} />}
-      
-      {/* @ts-ignore */}
-      {screen === 'home' && <HomeScreen onNavigate={setScreen} />}
-
-      {/* @ts-ignore */}
-      {screen === 'doctors1' && <Doctors1 onNavigate={setScreen} />}
-    </View>
-  );
+useEffect(() => {
+const loadExpenses = async () => {
+try {
+const savedExpenses = await AsyncStorage.getItem(EXPENSES_KEY);
+if (savedExpenses) {
+setExpenses(JSON.parse(savedExpenses));
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-  },
-});
-=======
-    <View style={{ flex: 1 }}>
-      {screen === 'welcome' && (
-        <WelcomeScreen onNavigate={setScreen} />
-      )}
-
-      {screen === 'login' && (
-        <LoginScreen onNavigate={setScreen} />
-      )}
-
-      {screen === 'signup' && (
-        <SignUpScreen onNavigate={setScreen} />
-      )}
-
-      {screen === 'reset' && (
-        <ResetPasswordScreen onNavigate={setScreen} />
-      )}
-    </View>
-  );
+} catch (error) {
+console.log('Шығындарды жүктеу қатесі:', error);
 }
->>>>>>> fc85d385b840503fef3062eda0f7f84d420fc73e
+};
+
+loadExpenses();}, []);
+
+const addExpense = async (expense: {
+title: string;
+category: string;
+amount: number;
+}) => {
+const newExpense: MedicalExpense = {
+id: Date.now().toString(),
+...expense,
+};
+
+const updatedExpenses = [...expenses, newExpense];
+setExpenses(updatedExpenses);
+
+try {
+  await AsyncStorage.setItem(
+    EXPENSES_KEY,
+    JSON.stringify(updatedExpenses)
+  );
+  setScreen('home');
+} catch (error) {
+  console.log('Шығынды сақтау қатесі:', error);
+}};
+
+return (
+<View style={{ flex: 1 }}>
+{screen === 'splash' && (
+<SplashScreen onFinish={() => setScreen('welcome')} />
+)}
+
+  {screen === 'welcome' && (
+    <WelcomeScreen onNavigate={setScreen} />
+  )}
+
+  {screen === 'login' && (
+    <LoginScreen onNavigate={setScreen} />
+  )}
+
+  {screen === 'signup' && (
+    <SignUpScreen onNavigate={setScreen} />
+  )}
+
+  {screen === 'reset' && (
+    <ResetPasswordScreen onNavigate={setScreen} />
+  )}
+
+  {screen === 'home' && (
+    <HomeScreen onNavigate={setScreen} expenses={expenses} />
+  )}
+
+  {screen === 'profile' && (
+    <ProfileScreen onNavigate={setScreen} />
+  )}
+
+  {screen === 'appointment' && (
+    <AppointmentScreen onNavigate={setScreen} />
+  )}
+
+  {screen === 'addExpense' && (
+    <AddExpenseScreen
+      onBack={() => setScreen('home')}
+      onSave={addExpense}
+    />
+  )}
+
+  {screen === 'doctors1' && (
+    <Doctors1 onNavigate={setScreen} />
+  )}
+</View>);
+}
